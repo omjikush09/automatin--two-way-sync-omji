@@ -2,7 +2,7 @@
 from fastapi import APIRouter,BackgroundTasks
 from app.services.sync_services import sync_data
 from app.db.session import SessionLocal
-
+from app.core.logger import logger    
 router=APIRouter()
 
 def background_sync():
@@ -10,7 +10,7 @@ def background_sync():
     try:
         sync_data(db)
     except Exception as e:
-        print(e)
+        logger.error(e)
     finally:
         db.close()
 

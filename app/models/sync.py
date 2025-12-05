@@ -19,7 +19,7 @@ class Lead(Base):
         Integer, primary_key=True, autoincrement=True, index=True
     )
 
-    lead_id: Mapped[str] = mapped_column(String, unique=True, index=True)
+    airtable_lead_id: Mapped[str] = mapped_column(String, unique=True, index=True)
 
     tracker: Mapped[Optional["Tracker"]] = relationship(
         back_populates="lead",
@@ -40,7 +40,7 @@ class Tracker(Base):
         default=Status_Enum.TODO,
         nullable=False
     )
-
+    tags: Mapped[str] = mapped_column(String,default="",nullable=True)
     lead_id: Mapped[int] = mapped_column(
         ForeignKey("lead.id"),
         unique=True,   
