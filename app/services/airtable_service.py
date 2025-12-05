@@ -10,7 +10,7 @@ from app.services.tracker_service import update_tracker_tags, update_tracker_sta
 from app.services.lead_service import get_lead_by_airtable_id
 
 logger = logging.getLogger(__name__)
-api = Api(settings.ACCESS_TOKEN)
+api = Api(settings.AIRTABLE_ACCESS_TOKEN)
 # Scheduler instance
 scheduler = BackgroundScheduler()
 
@@ -29,7 +29,7 @@ def process_webhook_notification(webhook_id: str):
         
         try:
              # Find the webhook object
-             base=api.base(settings.BASE_ID)
+             base=api.base(settings.AIRTABLE_BASE_ID)
              wh = base.webhook(webhook_id)
         except Exception:
              logger.error(f"Webhook {webhook_id} not reachable in Airtable")
@@ -52,8 +52,8 @@ def process_webhook_notification(webhook_id: str):
             changed_tables = getattr(payload, "changed_tables_by_id", {})
             
             
-            if settings.TABLE_ID in changed_tables:
-                table_data = changed_tables[settings.TABLE_ID]
+            if settings.AIRTABLE_TABLE_ID in changed_tables:
+                table_data = changed_tables[settings.AIRTABLE_TABLE_ID]
                 
                 # Check created records
                 created_records = table_data.get("created_records_by_id", {}) if isinstance(table_data, dict) else getattr(table_data, "created_records_by_id", {})
@@ -76,8 +76,8 @@ def process_webhook_notification(webhook_id: str):
                         logger.info(current)
                         if current:
                             cell_values = getattr(current, "cell_values_by_field_id", None) or current.get("cell_values_by_field_id")
-                            if cell_values and settings.WEBHOOK_COLUMN_ID in cell_values:
-                                field_value = cell_values[settings.WEBHOOK_COLUMN_ID]
+                            if cell_values and settings.AIRTABLE_WEBHOOK_COLUMN_ID in cell_values:
+                                field_value = cell_values[settings.AIRTABLE_WEBHOOK_COLUMN_ID]
                                 status_name = field_value.get("name") if isinstance(field_value, dict) else field_value
                                 if status_name == "QUALIFIED":
                                     lead = get_lead_by_airtable_id(db,record_id)
@@ -121,7 +121,7 @@ def register_webhook():
     db = get_db()
     try:
   
-        base = api.base(settings.BASE_ID)
+        base = api.base(settings.AIRTABLE_BASE_ID)
         
         webhook_record = db.query(AirtableWebhook).first()
         
@@ -141,11 +141,11 @@ def register_webhook():
            
             filters = {
                 "dataTypes": ["tableData"],
-                "recordChangeScope": settings.TABLE_ID
+                "recordChangeScope": settings.AIRTABLE_TABLE_ID
             }
             
-            if settings.WEBHOOK_COLUMN_ID:
-                filters["watchDataInFieldIds"] = [settings.WEBHOOK_COLUMN_ID]
+            if settings.AIRTABLE_WEBHOOK_COLUMN_ID:
+                filters["watchDataInFieldIds"] = [settings.AIRTABLE_WEBHOOK_COLUMN_ID]
             
             spec = {
                 "options": {
@@ -181,7 +181,7 @@ def refresh_webhook_job():
         webhook_record = db.query(AirtableWebhook).first()
         if webhook_record:
             
-             base = api.base(settings.BASE_ID)
+             base = api.base(settings.AIRTABLE_BASE_ID)
              # Retrieve and refresh
              # base.webhook(id) returns a Webhook object. It iterates through all webhooks to find the match.
              wh = base.webhook(webhook_record.webhook_id)
@@ -204,8 +204,8 @@ def start_scheduler():
 
 def update_airtable_lead(airtable_lead_id:str,status:str):
     try:
-        table=api.table(settings.BASE_ID,settings.TABLE_ID)  
-        record=table.update(record_id=airtable_lead_id,fields={settings.WEBHOOK_COLUMN_ID:status})
+        table=api.table(settings.AIRTABLE_BASE_ID,settings.AIRTABLE_TABLE_ID)  
+        record=table.update(record_id=airtable_lead_id,fields={settings.AIRTABLE_WEBHOOK_COLUMN_ID:status})
         logger.info(f"Updated airtable lead {airtable_lead_id} to {status}")
         return record
     except Exception as e:

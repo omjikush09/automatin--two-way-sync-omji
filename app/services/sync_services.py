@@ -24,7 +24,7 @@ def process_record(db: Session, record_id: str):
 
 def sync_data(db:Session):
     api = Api(settings.ACCESS_TOKEN)
-    table = api.table(settings.BASE_ID, settings.TABLE_ID)
+    table = api.table(settings.AIRTABLE_BASE_ID, settings.AIRTABLE_TABLE_ID)
    
     for records in table.iterate():
         for r in records:
