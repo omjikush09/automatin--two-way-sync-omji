@@ -1,3 +1,4 @@
+Video link -https://drive.google.com/file/d/1caiZOaRpf9lNPk_fpMHc2gJxq_56zOIo/view?usp=sharing
 # Lead & Work Tracker Sync
 
 ## Overview
@@ -23,19 +24,8 @@ The system employs a webhook-driven architecture for real-time updates from Airt
 
 ### Data Flow
 
-```mermaid
-graph TD
-    A[Airtable (Lead Tracker)] <-->|Bidirectional Sync| B(FastAPI Backend)
-    B <-->|Persistence| C[(PostgreSQL DB)]
-  
-    subgraph "Flow Details"
-    A --(1) New Record Webhook--> B
-    B --(2) Create Lead & Tracker--> C
-    A --(3) Status Change Webhook--> B
-    B --(4) Update Tracker Tag/Status--> C
-    B --(5) API Status Update--> A
-    end
-```
+<img width="2816" height="1536" alt="Gemini_Generated_Image_gxdm2qgxdm2qgxdm" src="https://github.com/user-attachments/assets/a0bd1a04-fee4-4efc-8b3a-7e557b16e77c" />
+
 
 1. **Lead Creation**: A new record in Airtable triggers a webhook. The backend creates a corresponding `Lead` and `Tracker` (Status: TODO) in PostgreSQL.
 2. **Qualifying Leads**: Changing a lead's status to "QUALIFIED" in Airtable updates the internal Tracker with a 'qualified' tag.
@@ -172,3 +162,4 @@ This codebase was co-developed with **Antigravity** (Google DeepMind). The AI as
 * Implementing the FastAPI backend and SQLAlchemy models.
 * Debugging webhook logic and Alembic migrations.
 * Generating this documentation.
+
